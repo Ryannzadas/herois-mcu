@@ -295,7 +295,7 @@ export const CHARACTERS: Character[] = [
     effect: () => import('@/effects/spider'),
     manifesto: ['Salvou o mundo,', 'perdeu o ônibus,', 'e no fim', 'ninguém lembra o nome dele.'],
     duo: ['Aranha', 'Peter'],
-    quotes: [{ text: 'Eu não quero ir, *senhor Stark*.', from: 'Vingadores: Guerra Infinita', tone: 'sussurro' }, { text: 'Seu *amigão* da vizinhança.' }, { text: 'Ei, *pessoal*.', from: 'Capitão América: Guerra Civil' }],
+    quotes: [{ text: 'Eu não quero ir, *senhor Stark*.', from: 'Vingadores: Guerra Infinita', tone: 'sussurro' }, { text: 'Seu *amigão* da vizinhança.', from: 'Homem-Aranha: De Volta ao Lar' }, { text: 'Ei, *pessoal*.', from: 'Capitão América: Guerra Civil' }],
     film: {
       title: 'Homem-Aranha: Sem Volta para Casa',
       year: 2021,
@@ -761,6 +761,7 @@ export const CHARACTERS: Character[] = [
     summary:
       'Adolescente de Jersey City e fã número um da Capitã Marvel. O bracelete da bisavó libera construções de luz cristalina.',
     quote: 'Heroína de verdade nunca desiste.',
+    quotes: [{ text: 'O bem não é uma coisa que você *é*. É uma coisa que você *faz*.', from: 'Ms. Marvel' }],
     palette: { accent: '#3b3fb8', accent2: '#e3312d', glow: '#161751' },
     effect: () => import('@/effects/msmarvel'),
     manifesto: ['Desenhava heróis', 'nas margens do caderno,', 'até virar uma', 'com um bracelete da bisavó.'],
