@@ -37,11 +37,55 @@ export default function App() {
     if (!drawing) applyPalette(character, reduced)
   }, [character, drawing, reduced])
 
-  const select = (id: string) => {
-    if (id === currentId || drawing) return
-    jumpToTop()
-    setCurrentId(id)
-  }
+  const select = useCallback(
+    (id: string) => {
+      if (id === currentId || drawing) return
+      jumpToTop()
+      setCurrentId(id)
+    },
+    [currentId, drawing],
+  )
+
+  const stepIssue = useCallback(
+    (delta: -1 | 1) => {
+      if (drawing) return
+      const idx = CHARACTERS.findIndex((c) => c.id === currentId)
+      if (idx === -1) return
+      const target = CHARACTERS[(idx + delta + CHARACTERS.length) % CHARACTERS.length]
+      jumpToTop()
+      setCurrentId(target.id)
+    },
+    [currentId, drawing],
+  )
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return
+      const target = e.target as HTMLElement | null
+      const tag = target?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) return
+      // Dentro da pilha de capas as setas movem o foco entre os cards.
+      if (target?.closest('[role="listbox"]')) return
+
+      if (e.key === 'ArrowRight') {
+        e.preventDefault()
+        stepIssue(1)
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault()
+        stepIssue(-1)
+      } else if (e.key === '/') {
+        const search = document.getElementById('busca-edicoes') as HTMLInputElement | null
+        if (search) {
+          e.preventDefault()
+          search.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' })
+          search.focus({ preventScroll: true })
+        }
+      }
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [reduced, stepIssue])
 
   const randomize = () => {
     if (drawing) return

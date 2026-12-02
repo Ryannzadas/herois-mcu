@@ -1,10 +1,18 @@
 import { AnimatePresence, motion } from 'motion/react'
+import { Search, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { MiniCover } from '@/components/comic/MiniCover'
 import { Tape, TornEdge } from '@/components/comic/pieces'
 import { ComicButton } from '@/components/ui/comic-button'
 import { CHARACTERS, fileNumber, GROUPS, type Character, type GroupId } from '@/data/characters'
 import { cn } from '@/lib/utils'
+
+const normalizeText = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
 
 interface Props {
   currentId: string
@@ -16,16 +24,24 @@ interface Props {
 
 type Filter = GroupId | 'todos'
 
-/** Fileira de capas empilhadas, com filtro por grupo e edição aleatória. */
+/** Fileira de capas empilhadas, com busca, filtro por grupo e edição aleatória. */
 export function IssueStack({ currentId, disabled, reduced, onSelect, onRandom }: Props) {
   const [filter, setFilter] = useState<Filter>('todos')
+  const [query, setQuery] = useState('')
   const listRef = useRef<HTMLUListElement>(null)
-  const list = filter === 'todos' ? CHARACTERS : CHARACTERS.filter((c) => c.group === filter)
+  const normalizedQuery = normalizeText(query)
+  const list = CHARACTERS.filter((c) => {
+    if (filter !== 'todos' && c.group !== filter) return false
+    if (!normalizedQuery) return true
+    const haystack = normalizeText(`${c.codename} ${c.realName} ${fileNumber(c)}`)
+    return haystack.includes(normalizedQuery)
+  })
   const [focusId, setFocusId] = useState(currentId)
   const tabStop = list.some((c) => c.id === focusId) ? focusId : (list.find((c) => c.id === currentId) ?? list[0])?.id
 
   // navegação por teclado: setas movem o foco, Enter/Espaço seleciona
   const onKeyDown = (e: React.KeyboardEvent) => {
+    if (list.length === 0) return
     const i = list.findIndex((c) => c.id === tabStop)
     const next: Record<string, number> = {
       ArrowRight: i + 1,
@@ -51,12 +67,42 @@ export function IssueStack({ currentId, disabled, reduced, onSelect, onRandom }:
             <h2 className="ink-stroke font-display text-5xl uppercase leading-none text-paper sm:text-6xl" style={{ WebkitTextStrokeWidth: 2 }}>
               Escolha sua edição
             </h2>
-            <p className="mt-1 -rotate-1 font-hand text-2xl text-accent-2">ou deixe a pilha decidir →</p>
+            <p className="mt-1 -rotate-1 font-hand text-2xl text-accent-2">
+              ou deixe a pilha decidir → <span className="hidden text-lg opacity-90 sm:inline">(← → trocam de edição · / busca)</span>
+            </p>
           </div>
-          <ComicButton variant="highlight" className="ml-auto" onClick={onRandom} disabled={disabled} aria-label="Pegar uma edição aleatória">
-            <DiceIcon />
-            Edição aleatória
-          </ComicButton>
+          <div className="ml-auto flex flex-wrap items-center gap-3">
+            <label
+              htmlFor="busca-edicoes"
+              className="flex items-center gap-2 border-[3px] border-ink bg-paper px-3 py-1.5 text-ink shadow-[4px_4px_0_var(--ink)] focus-within:-translate-y-0.5 transition-transform"
+            >
+              <Search className="size-4 shrink-0 text-muted" aria-hidden />
+              <span className="sr-only">Buscar herói por nome ou edição</span>
+              <input
+                id="busca-edicoes"
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Buscar herói ou nº..."
+                className="w-40 bg-transparent font-hand text-xl leading-none text-ink outline-none placeholder:text-muted sm:w-48"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery('')}
+                  aria-label="Limpar busca"
+                  className="grid size-5 place-items-center text-ink hover:text-accent"
+                >
+                  <X className="size-4" aria-hidden />
+                </button>
+              )}
+            </label>
+
+            <ComicButton variant="highlight" onClick={onRandom} disabled={disabled} aria-label="Pegar uma edição aleatória">
+              <DiceIcon />
+              Edição aleatória
+            </ComicButton>
+          </div>
         </div>
 
         {/* abas de índice */}
@@ -106,7 +152,7 @@ export function IssueStack({ currentId, disabled, reduced, onSelect, onRandom }:
             </AnimatePresence>
             {list.length === 0 && (
               <li className="flex h-40 w-full items-center justify-center border-[3px] border-dashed border-paper/70 font-hand text-2xl text-paper">
-                essas edições ainda estão na gráfica…
+                {normalizedQuery ? `nenhuma edição encontrada para “${query.trim()}”…` : 'essas edições ainda estão na gráfica…'}
               </li>
             )}
           </ul>
