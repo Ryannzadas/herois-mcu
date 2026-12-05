@@ -28,3 +28,8 @@ dist-ssr
 .vercel
 
 .vercel
+
+# variáveis de ambiente (nunca no git)
+.env*
+!.env.example
+.vercel
